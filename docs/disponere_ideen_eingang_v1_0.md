@@ -1,7 +1,7 @@
 # Disponere — Ideen-Eingang
 ### Landezone für neue Ideen vor der Triage
 *Version 1.0*
-*Stand: 29. Oktober 2026*
+*Stand: 30. November 2026*
 
 ---
 
@@ -208,6 +208,17 @@ Die ausführliche Fassung lebt im Anforderungsdokument.*
   Kernkonzept 8, Feature-Zeile). Größe: kleine Session.
   **Gebaut in Session 71 (29.10.2026, feat `d557619`)** — Zieltag streng (auch ein vergangener
   Montag), `#Wochenauswertung` fest ausgeschlossen. → `disponere_anforderungen_v6_22.md`.
+- **E-10 · Überfällige Aufgaben oben im Journal rot → VERSIO** (30.11.2026, per „Frag Lucy“).
+  Original: „abgelaufene Task müssen in der Taskleiste im Journal oben mit rotem Kästchen oder
+  so angezeigt werden.“ Entschieden: im Heute-fällig-Block, zuerst, rotes Kästchen + „seit
+  TT.MM.“; hebt v6.1 („überfällig nur im Panel“) auf. Direkt gebaut, ohne Triage-Umweg.
+  **Gebaut in Session 73 (30.11.2026, feat `fb0854c`).** → `disponere_anforderungen_v6_24.md`.
+- **E-11 · Termin → Eintrag aufbereiten → VERSIO** (30.11.2026, per „Frag Lucy“). Original:
+  „wenn Termine übernommen werden muss der Text aufgearbeitet werden – kurze Stichpunkte,
+  Auflistung der Teilnehmer, wenn Vortermine erkenntlich sind nach Datum auflisten“.
+  Entschieden: Claude **automatisch**, für alle Kalender; Vortermine nur aus dem Termintext;
+  Original einklappbar; Teilnehmer live von Google; Cache pro Termin. Kein Schema.
+  **Gebaut in Session 73 (30.11.2026, feat `fb0854c`).** → `disponere_anforderungen_v6_24.md`.
 
 ---
 
