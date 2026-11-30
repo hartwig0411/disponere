@@ -197,6 +197,25 @@ class ClaudeService {
     );
   }
 
+  /// Zeitlimit der Termin-Aufbereitung (E-11). Kurzer Text rein, kurzer raus.
+  static const Duration eventDigestTimeout = Duration(seconds: 45);
+
+  /// Bereitet den Text eines Kalendertermins fürs Journal auf (E-11):
+  /// Stichpunkte, Teilnehmer, Vortermine. [input] ist der von
+  /// `EventDigest` zusammengestellte Rohtext. Thinking aus — Verdichtung nach
+  /// festen Regeln, wie bei der Wochenauswertung.
+  Future<String> digestEvent(String input) {
+    return _send(
+      content: [
+        {'type': 'text', 'text': ClaudePrompts.eventDigest},
+        {'type': 'text', 'text': input},
+      ],
+      maxTokens: 1500,
+      timeout: eventDigestTimeout,
+      thinking: false,
+    );
+  }
+
   /// Ein Aufruf gegen `/v1/messages`.
   ///
   /// [allowEmpty] gilt nur für den Verbindungstest: dort zählt der Statuscode,

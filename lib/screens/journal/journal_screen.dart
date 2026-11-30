@@ -1823,17 +1823,28 @@ class _JournalScreenState extends State<JournalScreen>
       today: todayMidnight,
     );
 
-    // Heute faellige, offene Aufgaben fuer den Heute-Block (v6.1, §2): die
-    // EINZIGE zugelassene Ergaenzung der freien Schreibflaeche. Streng
-    // gefiltert auf Faelligkeitstag == heute; ueberfaellige und Aufgaben ohne
-    // Datum bleiben draussen (nur im Heute-Panel). `!done` sorgt dafuer, dass
-    // eine eben abgehakte Aufgabe durch `_togglePanelTask` SOFORT aus dem Block
-    // faellt (die Karte bleibt derweil im Panel durchgestrichen sichtbar).
+    // Faellige, offene Aufgaben fuer den Heute-Block (v6.1, §2; erweitert
+    // E-10, Steffen 30.11.2026): heute faellige UND ueberfaellige Aufgaben.
+    // Ueberfaellige stehen zuerst (aelteste oben) und bekommen ein rotes
+    // Kaestchen. Aufgaben ohne Datum bleiben weiter draussen (nur im
+    // Heute-Panel). `!done` sorgt dafuer, dass eine eben abgehakte Aufgabe
+    // durch `_togglePanelTask` SOFORT aus dem Block faellt (die Karte bleibt
+    // derweil im Panel durchgestrichen sichtbar).
     final todayDueTasks = _todayTasks.where((t) {
       final due = t.dueDay;
       if (due == null || t.done) return false;
-      return Task.dayOnly(due) == todayMidnight;
-    }).toList();
+      return !Task.dayOnly(due).isAfter(todayMidnight);
+    }).toList()
+      ..sort((a, b) {
+        final byDay = Task.dayOnly(a.dueDay!).compareTo(Task.dayOnly(b.dueDay!));
+        if (byDay != 0) return byDay;
+        // Gleicher Tag: mit Uhrzeit vor ohne, dann nach Uhrzeit (HH:mm).
+        final at = a.dueTime, bt = b.dueTime;
+        if (at == null && bt == null) return 0;
+        if (at == null) return 1;
+        if (bt == null) return -1;
+        return at.compareTo(bt);
+      });
 
     // Eine flache Widget-Liste fuer die ListView. Die Widget-Objekte sind
     // billige Konfiguration; die teuren Element-/Render-Baeume baut der
@@ -1850,6 +1861,7 @@ class _JournalScreenState extends State<JournalScreen>
       // Rendert sich selbst nur, wenn etwas offen und heute faellig ist.
       TodayDueTasks(
         tasks: todayDueTasks,
+        today: todayMidnight,
         onToggleTask: _togglePanelTask,
         onOpenTask: (task) => _openTaskSheet(existing: task),
       ),

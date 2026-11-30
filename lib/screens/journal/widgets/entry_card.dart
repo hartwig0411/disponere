@@ -4,6 +4,7 @@ import '../../../models/journal_entry.dart';
 import '../../../widgets/ink_painter.dart';
 import '../../../widgets/entry_image_thumb.dart';
 import '../../../widgets/card_menu_button.dart';
+import '../../../services/event_digest.dart';
 import 'tag_chip.dart';
 
 /// Ein Journal-Eintrag: getippt in neutralem Dunkel, handschriftlich als echte
@@ -123,17 +124,12 @@ class EntryCard extends StatelessWidget {
                         ),
                       // Geteilter Fremdtext — zurückhaltendes Grau, kleiner. Tritt
                       // hinter die Stimme zurück, bleibt aber beim Scrollen voll
-                      // lesbar (nichts wird gekürzt oder eingeklappt).
+                      // lesbar. Ausnahme E-11: ein von Claude aufbereiteter
+                      // Termin zeigt die Aufbereitung, das Original ist
+                      // eingeklappt.
                       if (entry.hasImportBody) ...[
                         SizedBox(height: entry.content.isNotEmpty ? 10 : 0),
-                        Text(
-                          entry.importBody!,
-                          style: const TextStyle(
-                            color: AppColors.importBody,
-                            fontSize: 14,
-                            height: 1.45,
-                          ),
-                        ),
+                        _ImportBodyView(text: entry.importBody!),
                       ],
                     ],
                     // Bild-Anhang: kompaktes Vorschau-Quadrat in der Karte (E-01,
@@ -218,6 +214,67 @@ class EmptyEntryInvitation extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Import-Text einer Karte. Enthält er die Trennzeile von [EventDigest]
+/// (aufbereiteter Termin, E-11), steht oben die Aufbereitung und das Original
+/// ist hinter „Original anzeigen" eingeklappt. Sonst unverändert voller Text.
+class _ImportBodyView extends StatefulWidget {
+  final String text;
+  const _ImportBodyView({required this.text});
+
+  @override
+  State<_ImportBodyView> createState() => _ImportBodyViewState();
+}
+
+class _ImportBodyViewState extends State<_ImportBodyView> {
+  bool _open = false;
+
+  static const _style = TextStyle(
+    color: AppColors.importBody,
+    fontSize: 14,
+    height: 1.45,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = EventDigest.split(widget.text);
+    if (parts.original == null) return Text(widget.text, style: _style);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(parts.head, style: _style),
+        const SizedBox(height: 6),
+        InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(_open ? Icons.expand_less : Icons.expand_more,
+                    size: 16, color: AppColors.placeholder),
+                const SizedBox(width: 4),
+                Text(
+                  _open ? 'Original ausblenden' : 'Original anzeigen',
+                  style: const TextStyle(
+                    color: AppColors.placeholder,
+                    fontSize: 12,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_open) ...[
+          const SizedBox(height: 4),
+          Text(parts.original!, style: _style),
+        ],
+      ],
     );
   }
 }

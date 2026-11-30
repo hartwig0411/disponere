@@ -5,6 +5,7 @@ import '../models/journal_entry.dart';
 import '../models/task.dart';
 import '../models/calendar_event.dart';
 import '../services/draft_store.dart';
+import '../services/event_digest.dart';
 import '../utils/tag_parser.dart';
 import 'draft_hint.dart';
 import 'tag_autocomplete_field.dart';
@@ -190,6 +191,29 @@ Future<void> showEventToEntrySheet({
   // Termintext ist praktisch immer vorhanden).
   final noteController = TextEditingController(text: draft?.text ?? '');
   final importController = TextEditingController(text: seed);
+
+  // E-11 (30.11.2026): automatische Aufbereitung durch Claude. Das Sheet
+  // oeffnet sofort mit dem Original; sobald die Aufbereitung da ist, ersetzt
+  // sie den Text im Import-Feld — aber nur, wenn Steffen dort noch nichts
+  // geaendert hat. Beim Speichern wird das Original hinter der Trennzeile
+  // angehaengt (einklappbar in der Karte).
+  final importStatus = ValueNotifier<String?>('wird aufbereitet …');
+  var digestApplied = false;
+  EventDigest.prepare(event, Task.dayOnly(day)).then((digest) {
+    if (digest.isEmpty) {
+      importStatus.value = 'Aufbereitung leer – Original';
+      return;
+    }
+    if (importController.text == seed) {
+      importController.text = digest;
+      digestApplied = true;
+      importStatus.value = 'aufbereitet';
+    } else {
+      importStatus.value = null; // Steffen hat schon selbst geaendert
+    }
+  }).catchError((Object e) {
+    importStatus.value = 'nicht aufbereitet – Original';
+  });
   final tags = event.tags; // geerbt, bereits kanonisch
   final displayDay = Task.dayOnly(day); // fix auf den Termintag
   final tagController =
@@ -215,11 +239,14 @@ Future<void> showEventToEntrySheet({
     dateEditable: false, // fix auf den Termintag, kein Picker
     importController: importController,
     importLabel: 'TERMIN',
+    importStatus: importStatus,
     tagController: tagController,
     draftSession: draftSession,
     onSubmit: (submitDay, editedTags) {
       final note = noteController.text.trim();
-      final imp = importController.text.trim();
+      final edited = importController.text.trim();
+      final imp =
+          digestApplied ? EventDigest.combine(edited, seed) : edited;
       if ((note.isEmpty && imp.isEmpty) || submitDay == null) return false;
       onCreate(note, editedTags, submitDay, imp.isEmpty ? null : imp);
       return true;
@@ -247,6 +274,7 @@ Future<void> _showBridgeSheet({
   bool dateEditable = true,
   TextEditingController? importController,
   String? importLabel,
+  ValueNotifier<String?>? importStatus,
   TextEditingController? tagController,
   DraftSession? draftSession,
   required bool Function(DateTime? day, List<String> tags) onSubmit,
@@ -342,12 +370,18 @@ Future<void> _showBridgeSheet({
                   const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      importLabel ?? 'GETEILTER TEXT',
-                      style: const TextStyle(
-                        color: AppColors.iconInactive,
-                        fontSize: 11,
-                        letterSpacing: 2,
+                    child: ValueListenableBuilder<String?>(
+                      valueListenable:
+                          importStatus ?? ValueNotifier<String?>(null),
+                      builder: (_, status, __) => Text(
+                        status == null
+                            ? (importLabel ?? 'GETEILTER TEXT')
+                            : '${importLabel ?? 'GETEILTER TEXT'} · $status',
+                        style: const TextStyle(
+                          color: AppColors.iconInactive,
+                          fontSize: 11,
+                          letterSpacing: 2,
+                        ),
                       ),
                     ),
                   ),

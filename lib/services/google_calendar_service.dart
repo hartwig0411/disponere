@@ -137,6 +137,32 @@ class GoogleCalendarService {
     return events;
   }
 
+  /// Teilnehmer eines einzelnen Termins, live abgefragt (E-11, 30.11.2026).
+  ///
+  /// Bewusst **nicht** im Termin-Cache gespeichert (kein neues Schema): die
+  /// Liste wird nur beim „Zu Eintrag machen" gebraucht und dort frisch geholt.
+  /// Räume/Ressourcen und Steffen selbst (`self`) fallen raus; angezeigt wird
+  /// der Name, sonst die Mailadresse. Der Organisator ist markiert.
+  Future<List<String>> fetchAttendees(String calendarId, String eventId) async {
+    final uri = Uri.parse(
+      '$_base/calendars/${Uri.encodeComponent(calendarId)}'
+      '/events/${Uri.encodeComponent(eventId)}',
+    );
+    final body = await _get(uri, 'Teilnehmer-Abruf');
+    final list = (body['attendees'] as List<dynamic>? ?? const <dynamic>[])
+        .cast<Map<String, dynamic>>();
+    final out = <String>[];
+    for (final a in list) {
+      if (a['resource'] == true || a['self'] == true) continue;
+      final name = (a['displayName'] as String?)?.trim();
+      final mail = (a['email'] as String?)?.trim();
+      final label = (name != null && name.isNotEmpty) ? name : (mail ?? '');
+      if (label.isEmpty) continue;
+      out.add(a['organizer'] == true ? '$label (Organisator)' : label);
+    }
+    return out;
+  }
+
   // ---------------------------------------------------------------------------
   // Intern
   // ---------------------------------------------------------------------------

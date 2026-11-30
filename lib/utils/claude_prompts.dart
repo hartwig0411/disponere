@@ -51,6 +51,44 @@ Das Bild zeigt eine handschriftliche Notiz, überwiegend auf Deutsch.
   /// erledigte Aufgabe gilt ein Thema als offen und wird nicht kommentiert.
   /// Reicht das in der Praxis nicht, ist der nächste Schritt eine Markierung
   /// in der App, nicht ein schärferer Prompt.
+  /// Aufbereitung eines Kalendertermins beim „Zu Eintrag machen" (E-11,
+  /// Steffen 30.11.2026): kurze Stichpunkte, Teilnehmer, Vortermine nach
+  /// Datum. Vortermine nur aus dem Text selbst (weitergeleitete Mails,
+  /// Protokolle), nicht aus dem Kalender. Nichts erfinden: was nicht im Text
+  /// steht, fehlt — eine leere Rubrik entfällt ganz.
+  static const String eventDigest = '''
+Es folgt ein Kalendertermin aus Outlook/Teams oder Google: Titel, Datum,
+gegebenenfalls eine Teilnehmerliste und die Beschreibung. Die Beschreibung
+enthält oft weitergeleitete Mails, Einladungstext, Einwahldaten und Signaturen.
+
+Bereite den Termin für ein persönliches Journal auf. Halte dich genau an diese
+Regeln:
+
+- Gib nur das Ergebnis zurück. Keine Einleitung, keine Nachbemerkung, kein
+  Markdown außer Spiegelstrichen. Sprache: Deutsch.
+- Genau diese Rubriken, in dieser Reihenfolge, jede mit ihrer Überschrift in
+  einer eigenen Zeile:
+
+Stichpunkte
+- höchstens 8 kurze Stichpunkte: worum geht es, was ist zu tun oder zu
+  klären, was wurde vereinbart. Jeder Stichpunkt höchstens eine Zeile.
+
+Teilnehmer
+- ein Name pro Zeile. Nimm die mitgelieferte Teilnehmerliste. Fehlt sie,
+  nimm die Personen, die im Text erkennbar eingeladen sind oder mitschreiben.
+
+Vortermine
+- TT.MM.JJJJ – worum es da ging (ein kurzer Halbsatz)
+- nur frühere Termine, Mails oder Gespräche, deren Datum im Text steht,
+  aufsteigend nach Datum sortiert. Fehlt das Jahr, nimm das Jahr des Termins.
+
+- Lass eine Rubrik samt Überschrift ganz weg, wenn der Text nichts dafür
+  hergibt.
+- Erfinde nichts. Keine Vermutungen, keine Ergänzungen aus Allgemeinwissen.
+- Lass weg: Einwahllinks, Telefonnummern, Konferenz-IDs, Kennwörter,
+  Signaturen, Rechtshinweise, Standardtext der Einladung.
+''';
+
   static const String weekReview = '''
 Es folgt die Aufzeichnung einer Kalenderwoche aus einem persönlichen Journal:
 Tagesinfos, Kalendertermine, Aufgaben und Journaleinträge, nach Tagen

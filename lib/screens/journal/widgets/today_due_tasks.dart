@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../models/task.dart';
 
-/// Heute fällige, offene Aufgaben im Heute-Block (Design 4a, präzisiert v6.1).
+/// Fällige, offene Aufgaben im Heute-Block (Design 4a, präzisiert v6.1,
+/// erweitert E-10 am 30.11.2026).
 ///
 /// Die **einzige zugelassene Ergänzung** der freien Schreibfläche: offene
-/// Aufgaben, deren Fälligkeitstag GENAU heute ist. Überfällige Aufgaben und
-/// solche ganz ohne Datum bleiben bewusst draußen (nur im Heute-Panel) — der
-/// Aufrufer (`journal_screen`) filtert das bereits; dieses Widget rendert nur,
+/// Aufgaben, die heute fällig oder **überfällig** sind. Überfällige stehen
+/// zuerst und tragen ein **rotes Kästchen** plus „seit TT.MM.“. Aufgaben ganz
+/// ohne Datum bleiben draußen (nur im Heute-Panel) — der Aufrufer
+/// (`journal_screen`) filtert und sortiert bereits; dieses Widget rendert nur,
 /// was es bekommt, und zeigt sich gar nicht, wenn nichts fällig ist.
 ///
 /// Darstellung als **kompakter Einzeiler** (bewusst platzsparend, damit die
@@ -28,8 +30,12 @@ import '../../../models/task.dart';
 ///  - **Antippen der Zeile** öffnet die Aufgabe ([onOpenTask]) — der Weg, um den
 ///    abgeschnittenen Rest zu sehen bzw. zu bearbeiten oder zu löschen.
 class TodayDueTasks extends StatelessWidget {
-  /// Bereits gefiltert: offen, mit Fälligkeitstag == heute.
+  /// Bereits gefiltert und sortiert: offen, Fälligkeitstag <= heute,
+  /// überfällige zuerst.
   final List<Task> tasks;
+
+  /// Heutiger Tag (date-only) — entscheidet, welche Zeile rot wird.
+  final DateTime today;
 
   /// Hakt eine Aufgabe ab/auf (Journal-Screen: `_togglePanelTask`).
   final void Function(Task) onToggleTask;
@@ -41,6 +47,7 @@ class TodayDueTasks extends StatelessWidget {
   const TodayDueTasks({
     super.key,
     required this.tasks,
+    required this.today,
     required this.onToggleTask,
     required this.onOpenTask,
   });
@@ -85,21 +92,22 @@ class TodayDueTasks extends StatelessWidget {
   /// Eine kompakte Aufgabenzeile: Checkbox links, dahinter der einzeilige,
   /// abschneidende Text „Uhrzeit - #Tags - Titel".
   Widget _taskLine(BuildContext context, Task task) {
+    final overdue = task.isOverdue(today);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Nur Abhaken (offenes Kästchen; die Aufgabe ist hier stets offen und
-          // heute fällig, also nie rot/überfällig und nie erledigt sichtbar).
+          // Nur Abhaken (offenes Kästchen; die Aufgabe ist hier stets offen,
+          // nie erledigt sichtbar). Überfällig -> rotes Kästchen (E-10).
           InkResponse(
             onTap: () => onToggleTask(task),
             radius: 22,
-            child: const Padding(
-              padding: EdgeInsets.only(right: 12),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
               child: Icon(
                 Icons.check_box_outline_blank,
-                color: AppColors.taskOpenBox,
+                color: overdue ? AppColors.danger : AppColors.taskOpenBox,
                 size: 22,
               ),
             ),
@@ -112,7 +120,7 @@ class TodayDueTasks extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text.rich(
-                  TextSpan(children: _lineSpans(task)),
+                  TextSpan(children: _lineSpans(task, overdue)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -126,9 +134,23 @@ class TodayDueTasks extends StatelessWidget {
 
   /// Baut die Inline-Segmente der Zeile: Uhrzeit (gedämpft) · Tags (Akzent) ·
   /// Titel (normal), jeweils mit „ - " getrennt; fehlende Segmente entfallen.
-  List<InlineSpan> _lineSpans(Task task) {
+  List<InlineSpan> _lineSpans(Task task, bool overdue) {
     const base = TextStyle(fontSize: 15, height: 1.2);
     final spans = <InlineSpan>[];
+
+    // Überfällig: rotes „seit TT.MM.“ ganz vorn (E-10).
+    if (overdue) {
+      final d = task.dueDay!;
+      final dm =
+          '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.';
+      spans.add(TextSpan(
+        text: 'seit $dm - ',
+        style: base.copyWith(
+          color: AppColors.danger,
+          fontWeight: FontWeight.w600,
+        ),
+      ));
+    }
 
     final time = task.dueTime;
     if (time != null && time.isNotEmpty) {
