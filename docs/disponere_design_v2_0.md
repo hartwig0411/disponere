@@ -73,7 +73,7 @@ Reihenfolge heute von oben nach unten:
 2. **Tagesinfo-Band** — direkt unter dem Datum, ruhige, leicht getoente Flaeche. Mehrere Tagesinfos stehen **nebeneinander** (`Wrap`, nicht gestapelt); ab der vierten bricht es von selbst in eine zweite Zeile um.
 3. **Deine Eintraege** — getippte Notizen und Tinte, **chronologisch** (keine `#Tag`-Cluster; der Schreibfluss soll ungeteilt bleiben).
 
-**Termine und heutige Aufgaben stehen grundsaetzlich nicht in der Spalte**, sondern im **Seiten-Panel** (§5) — mit **einer bewusst zugelassenen Ausnahme:** offene, **heute faellige** Aufgaben erscheinen zusaetzlich im heutigen Journal-Block (sie stehen dann in beidem, Block und Panel). Termine und offene **ueberfaellige** Aufgaben bleiben ausschliesslich im Panel; eine abgehakte Aufgabe verschwindet aus beidem. Das Tagesinfo-Band bleibt in der Spalte oben. *(Verfeinerung aus Anforderungen v6.1 §2, im Doku-Stand nachgezogen am 24.08.2026 — der Code verhaelt sich bereits so.)*
+**Termine und heutige Aufgaben stehen grundsaetzlich nicht in der Spalte**, sondern im **Seiten-Panel** (§5) — mit **einer bewusst zugelassenen Ausnahme:** offene, **heute faellige** Aufgaben erscheinen zusaetzlich im heutigen Journal-Block (sie stehen dann in beidem, Block und Panel). Seit E-10 (30.11.2026, Anforderungen v6.24) gilt das auch fuer offene **ueberfaellige** Aufgaben: sie stehen im Block zuerst, mit rotem Kaestchen und rotem "seit TT.MM.". Termine bleiben ausschliesslich im Panel; eine abgehakte Aufgabe verschwindet aus beidem. Das Tagesinfo-Band bleibt in der Spalte oben. *(Verfeinerung aus Anforderungen v6.1 §2, im Doku-Stand nachgezogen am 24.08.2026 — der Code verhaelt sich bereits so.)*
 
 ### 4b. Vergangene Tage — die fertige Tagesgeschichte
 
